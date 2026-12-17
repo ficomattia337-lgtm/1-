@@ -1,0 +1,6 @@
+{
+  "name": "UnoPercento — Life & Discipline OS",
+  "description": "Sistema personale di disciplina quotidiana, benessere, abitudini e obiettivi ispirato al metodo 1% migliore ogni giorno.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
