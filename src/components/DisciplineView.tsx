@@ -160,7 +160,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({ state, onUpdateS
   return (
     <div className="space-y-6">
       {/* 1% Better Banner */}
-      <section className="rounded-2xl p-5 md:p-6 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80">
+      <section className="rounded-3xl p-6 md:p-7 glass-card">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
           <div className="md:col-span-2 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-violet-600 dark:text-indigo-400">
@@ -193,7 +193,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({ state, onUpdateS
       </section>
 
       {/* Month-by-Month Habit Matrix */}
-      <section className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-4">
+      <section className="rounded-3xl p-5 md:p-6 glass-card space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold">
@@ -315,7 +315,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({ state, onUpdateS
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-zinc-200/80 dark:border-slate-800 text-[11px] font-medium text-zinc-500 dark:text-slate-400">
-                  <th className="py-2.5 pr-4 min-w-[190px] sticky left-0 bg-white/95 dark:bg-[#121622]/95 z-10">
+                  <th className="py-2.5 pr-4 min-w-[190px] sticky left-0 bg-white/85 dark:bg-[#111524]/90 backdrop-blur-md z-10">
                     Abitudine
                   </th>
                   {daysToShow.map((d) => {
@@ -351,7 +351,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({ state, onUpdateS
                       key={habit.id}
                       className="hover:bg-zinc-50/70 dark:hover:bg-slate-800/20 transition-colors"
                     >
-                      <td className="py-3 pr-4 sticky left-0 bg-white/95 dark:bg-[#121622]/95 z-10">
+                      <td className="py-3 pr-4 sticky left-0 bg-white/85 dark:bg-[#111524]/90 backdrop-blur-md z-10">
                         <div className="text-sm font-medium text-zinc-900 dark:text-slate-100">
                           {habit.name}
                         </div>
@@ -464,7 +464,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({ state, onUpdateS
             return (
               <div
                 key={dw.id}
-                className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 flex flex-col justify-between gap-4"
+                className="rounded-3xl p-5 md:p-6 glass-card flex flex-col justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">

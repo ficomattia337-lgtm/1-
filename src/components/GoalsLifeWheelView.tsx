@@ -82,7 +82,7 @@ export const GoalsLifeWheelView: React.FC<GoalsLifeWheelViewProps> = ({
       {/* Life Wheel + Week Letter */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Life Wheel Radar */}
-        <section className="lg:col-span-6 rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-4">
+        <section className="lg:col-span-6 rounded-3xl p-5 md:p-6 glass-card space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-display text-lg font-semibold">Life Wheel · Ruota della Vita</h2>
@@ -153,7 +153,7 @@ export const GoalsLifeWheelView: React.FC<GoalsLifeWheelViewProps> = ({
         </section>
 
         {/* Week Letter (Dynamic Narrative Summary) */}
-        <section className="lg:col-span-6 rounded-2xl p-5 md:p-6 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 flex flex-col justify-between gap-4">
+        <section className="lg:col-span-6 rounded-3xl p-6 md:p-7 glass-card flex flex-col justify-between gap-4">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -308,7 +308,7 @@ export const GoalsLifeWheelView: React.FC<GoalsLifeWheelViewProps> = ({
           {filteredGoals.map((goal) => (
             <div
               key={goal.id}
-              className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-4"
+              className="rounded-3xl p-5 md:p-6 glass-card space-y-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">

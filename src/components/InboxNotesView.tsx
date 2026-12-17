@@ -58,7 +58,7 @@ export const InboxNotesView: React.FC<InboxNotesViewProps> = ({ state, onUpdateS
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-4">
+      <section className="rounded-3xl p-5 md:p-6 glass-card space-y-4">
         <div className="flex items-center gap-2">
           <Inbox className="w-5 h-5 text-violet-500" />
           <div>
@@ -125,7 +125,7 @@ export const InboxNotesView: React.FC<InboxNotesViewProps> = ({ state, onUpdateS
         {visibleNotes.map((note) => (
           <div
             key={note.id}
-            className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 flex flex-col justify-between gap-3"
+            className="rounded-3xl p-5 md:p-6 glass-card flex flex-col justify-between gap-3"
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-slate-400">

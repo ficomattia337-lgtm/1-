@@ -133,6 +133,7 @@ export interface SportWeeklyPlanItem {
   activity: string;
   type: 'Palestra' | 'Corsa' | 'Stretching' | 'Corpo libero' | 'Riposo attivo';
   durationMin: number;
+  timeSlot: string; // es. '07:30' o 'Mattina' / 'Pomeriggio' / 'Sera'
   completed: boolean;
 }
 
@@ -244,6 +245,7 @@ export interface AppState {
   calendarEvents: CalendarEvent[];
   notes: NoteItem[];
   finance: {
+    initialBalance: number;
     monthlyBudget: number;
     entries: FinanceEntry[];
     noSpendDates: string[];

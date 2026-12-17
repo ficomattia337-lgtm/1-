@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { QrCode } from 'lucide-react';
 import { AppState, NavSection } from './types/os';
-import { StorageService, SyncStatus } from './services/StorageService';
+import { StorageService } from './services/StorageService';
 import { Layout } from './components/Layout';
 import { TodayDashboard } from './components/TodayDashboard';
 import { DisciplineView } from './components/DisciplineView';
@@ -17,21 +18,16 @@ import { CalendarView } from './components/CalendarView';
 import { InboxNotesView } from './components/InboxNotesView';
 import { AnalyticsFinanceView } from './components/AnalyticsFinanceView';
 import { SettingsView } from './components/SettingsView';
+import { TransferDataPanel } from './components/TransferDataPanel';
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => StorageService.loadLocalState());
   const [activeSection, setActiveSection] = useState<NavSection>('today');
-  const [syncRoomCode, setSyncRoomCode] = useState<string | null>(() => {
-    const fromUrl = StorageService.consumeRoomFromUrl();
-    return fromUrl || StorageService.getSyncRoomCode();
-  });
-  const [syncStatus, setSyncStatus] = useState<SyncStatus>(() =>
-    StorageService.getSyncRoomCode() ? 'synced' : 'local_only'
+  const [transferModalOpen, setTransferModalOpen] = useState(false);
+  const [pendingQrImport, setPendingQrImport] = useState<AppState | null>(() =>
+    StorageService.consumeQrDataFromUrl()
   );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-
-  const stateRef = useRef(state);
-  stateRef.current = state;
 
   // Sync Tailwind dark mode class on <html>
   useEffect(() => {
@@ -43,91 +39,21 @@ export default function App() {
     }
   }, [state.profile.theme]);
 
-  const showToast = useCallback((msg: string) => {
-    setToastMsg(msg);
-    window.setTimeout(() => {
-      setToastMsg((curr) => (curr === msg ? null : curr));
-    }, 4500);
-  }, []);
-
-  // Multi-tab instant sync on same browser
+  // Multi-tab instant sync on the same browser
   useEffect(() => {
     return StorageService.subscribeBroadcast((remoteState) => {
       setState(remoteState);
     });
   }, []);
 
-  // Automatic PC <-> Smartphone sync when connected to a pairing room
-  useEffect(() => {
-    if (!syncRoomCode) {
-      setSyncStatus('local_only');
-      return;
-    }
+  const updateState = useCallback((updater: (prev: AppState) => AppState) => {
+    setState((prev) => StorageService.saveLocalState(updater(prev)));
+  }, []);
 
-    let cancelled = false;
-    const performSync = async () => {
-      try {
-        setSyncStatus('syncing');
-        const res = await StorageService.pullFromSyncRoom(syncRoomCode, stateRef.current);
-        if (cancelled) return;
-        if (res.direction === 'pulled') {
-          setState(res.state);
-        }
-        setSyncStatus('synced');
-      } catch {
-        if (!cancelled) {
-          setSyncStatus('offline');
-        }
-      }
-    };
-
-    void performSync();
-    const intervalId = window.setInterval(() => {
-      void performSync();
-    }, 5000);
-
-    return () => {
-      cancelled = true;
-      window.clearInterval(intervalId);
-    };
-  }, [syncRoomCode]);
-
-  const pushIfLinked = useCallback(
-    async (nextState: AppState) => {
-      if (!syncRoomCode) return;
-      try {
-        setSyncStatus('syncing');
-        const res = await StorageService.pushToSyncRoom(syncRoomCode, nextState);
-        if (res.pulledRemote) {
-          setState(res.state);
-        }
-        setSyncStatus('synced');
-      } catch {
-        setSyncStatus('offline');
-      }
-    },
-    [syncRoomCode]
-  );
-
-  const updateState = useCallback(
-    (updater: (prev: AppState) => AppState) => {
-      setState((prev) => {
-        const saved = StorageService.saveLocalState(updater(prev));
-        void pushIfLinked(saved);
-        return saved;
-      });
-    },
-    [pushIfLinked]
-  );
-
-  const replaceState = useCallback(
-    (next: AppState) => {
-      const saved = StorageService.saveLocalState(next);
-      setState(saved);
-      void pushIfLinked(saved);
-    },
-    [pushIfLinked]
-  );
+  const replaceState = useCallback((next: AppState) => {
+    const saved = StorageService.saveLocalState(next);
+    setState(saved);
+  }, []);
 
   const handleToggleTheme = () => {
     updateState((prev) => ({
@@ -139,67 +65,16 @@ export default function App() {
     }));
   };
 
-  const handleGenerateRoom = async () => {
-    const code = StorageService.generateRoomCode();
-    setSyncRoomCode(code);
-    try {
-      setSyncStatus('syncing');
-      await StorageService.pushToSyncRoom(code, stateRef.current);
-      setSyncStatus('synced');
-      showToast(`Codice creato: ${code}. Aprilo sul telefono per sincronizzare.`);
-    } catch {
-      setSyncStatus('offline');
-      showToast(`Codice ${code} creato in locale. Riprova quando sei online.`);
-    }
-  };
-
-  const handleConnectRoom = async (code: string) => {
-    const normalized = code.trim().toUpperCase();
-    StorageService.setSyncRoomCode(normalized);
-    setSyncRoomCode(normalized);
-    try {
-      setSyncStatus('syncing');
-      const res = await StorageService.pullFromSyncRoom(normalized, stateRef.current);
-      if (res.direction === 'pulled') {
-        setState(res.state);
-        showToast(`Dispositivo collegato al codice ${normalized}: dati aggiornati.`);
-      } else {
-        showToast(`Dispositivo collegato al codice ${normalized}.`);
-      }
-      setSyncStatus('synced');
-    } catch {
-      setSyncStatus('offline');
-      showToast('Impossibile raggiungere il server di sincronizzazione al momento.');
-    }
-  };
-
-  const handleDisconnectRoom = () => {
-    StorageService.setSyncRoomCode(null);
-    setSyncRoomCode(null);
-    setSyncStatus('local_only');
-    showToast('Dispositivo scollegato. I dati restano salvati in locale.');
-  };
-
-  const handleManualSync = async () => {
-    if (!syncRoomCode) return;
-    try {
-      setSyncStatus('syncing');
-      const res = await StorageService.pullFromSyncRoom(syncRoomCode, stateRef.current);
-      if (res.direction === 'pulled') {
-        setState(res.state);
-      }
-      setSyncStatus('synced');
-      showToast('Sincronizzazione completata.');
-    } catch {
-      setSyncStatus('offline');
-      showToast('Connessione assente: dati al sicuro in locale.');
-    }
-  };
-
   const handleResetAllToBlank = () => {
-    const blank = StorageService.resetAllToBlank(stateRef.current);
-    setState(blank);
-    void pushIfLinked(blank);
+    setState((prev) => StorageService.resetAllToBlank(prev));
+  };
+
+  const confirmQrUrlImport = () => {
+    if (!pendingQrImport) return;
+    replaceState(pendingQrImport);
+    setPendingQrImport(null);
+    setToastMsg('Dati importati dal QR code e salvati su questo dispositivo!');
+    window.setTimeout(() => setToastMsg(null), 4000);
   };
 
   return (
@@ -208,12 +83,10 @@ export default function App() {
       activeSection={activeSection}
       onNavigate={setActiveSection}
       onToggleTheme={handleToggleTheme}
-      syncRoomCode={syncRoomCode}
-      syncStatus={syncStatus}
-      onOpenDeviceSync={() => setActiveSection('settings')}
+      onOpenTransferModal={() => setTransferModalOpen(true)}
     >
       {toastMsg && (
-        <div className="mb-4 px-4 py-3 rounded-xl bg-violet-600/10 dark:bg-indigo-500/15 border border-violet-500/30 text-xs font-medium text-violet-900 dark:text-indigo-200 flex items-center justify-between gap-3">
+        <div className="mb-4 px-4 py-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs font-medium text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-3">
           <span>{toastMsg}</span>
           <button onClick={() => setToastMsg(null)} className="underline shrink-0 cursor-pointer">
             OK
@@ -221,59 +94,105 @@ export default function App() {
         </div>
       )}
 
-      {activeSection === 'today' && (
-        <TodayDashboard
-          state={state}
-          onUpdateState={updateState}
-          onNavigate={setActiveSection}
-        />
+      <div key={activeSection} className="animate-section-enter">
+        {activeSection === 'today' && (
+          <TodayDashboard
+            state={state}
+            onUpdateState={updateState}
+            onNavigate={setActiveSection}
+          />
+        )}
+
+        {activeSection === 'discipline' && (
+          <DisciplineView state={state} onUpdateState={updateState} />
+        )}
+
+        {activeSection === 'wellness' && (
+          <WellnessWidgets state={state} onUpdateState={updateState} />
+        )}
+
+        {activeSection === 'study' && (
+          <StudyView state={state} onUpdateState={updateState} />
+        )}
+
+        {activeSection === 'sport' && (
+          <SportView state={state} onUpdateState={updateState} />
+        )}
+
+        {activeSection === 'goals' && (
+          <GoalsLifeWheelView state={state} onUpdateState={updateState} />
+        )}
+
+        {activeSection === 'calendar' && (
+          <CalendarView state={state} onUpdateState={updateState} />
+        )}
+
+        {activeSection === 'inbox' && (
+          <InboxNotesView state={state} onUpdateState={updateState} />
+        )}
+
+        {activeSection === 'analytics' && (
+          <AnalyticsFinanceView state={state} onUpdateState={updateState} />
+        )}
+
+        {activeSection === 'settings' && (
+          <SettingsView
+            state={state}
+            onUpdateState={updateState}
+            onReplaceState={replaceState}
+            onResetAllToBlank={handleResetAllToBlank}
+          />
+        )}
+      </div>
+
+      {/* Quick Modal for Sharing/Importing via QR or Data Code */}
+      {transferModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-md p-4"
+          onClick={() => setTransferModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl glass-card p-5 md:p-6 shadow-2xl animate-section-enter"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <TransferDataPanel
+              state={state}
+              onReplaceState={replaceState}
+              onCloseModal={() => setTransferModalOpen(false)}
+            />
+          </div>
+        </div>
       )}
 
-      {activeSection === 'discipline' && (
-        <DisciplineView state={state} onUpdateState={updateState} />
-      )}
-
-      {activeSection === 'wellness' && (
-        <WellnessWidgets state={state} onUpdateState={updateState} />
-      )}
-
-      {activeSection === 'study' && (
-        <StudyView state={state} onUpdateState={updateState} />
-      )}
-
-      {activeSection === 'sport' && (
-        <SportView state={state} onUpdateState={updateState} />
-      )}
-
-      {activeSection === 'goals' && (
-        <GoalsLifeWheelView state={state} onUpdateState={updateState} />
-      )}
-
-      {activeSection === 'calendar' && (
-        <CalendarView state={state} onUpdateState={updateState} />
-      )}
-
-      {activeSection === 'inbox' && (
-        <InboxNotesView state={state} onUpdateState={updateState} />
-      )}
-
-      {activeSection === 'analytics' && (
-        <AnalyticsFinanceView state={state} onUpdateState={updateState} />
-      )}
-
-      {activeSection === 'settings' && (
-        <SettingsView
-          state={state}
-          onUpdateState={updateState}
-          onReplaceState={replaceState}
-          syncRoomCode={syncRoomCode}
-          syncStatus={syncStatus}
-          onConnectRoom={handleConnectRoom}
-          onGenerateRoom={handleGenerateRoom}
-          onDisconnectRoom={handleDisconnectRoom}
-          onManualSync={handleManualSync}
-          onResetAllToBlank={handleResetAllToBlank}
-        />
+      {/* Confirmation Modal when opened from a QR Link (?d=...) */}
+      {pendingQrImport && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-md p-4">
+          <div className="w-full max-w-md rounded-3xl glass-card p-6 shadow-2xl space-y-4 animate-section-enter">
+            <div className="flex items-center gap-3 text-violet-600 dark:text-indigo-400">
+              <QrCode className="w-5 h-5 shrink-0" />
+              <h3 className="font-display text-lg font-semibold">
+                Dati rilevati dal QR code
+              </h3>
+            </div>
+            <p className="text-xs text-zinc-600 dark:text-slate-300 leading-relaxed">
+              Hai aperto un link QR di <strong>{pendingQrImport.profile.name || 'UnoPercento'}</strong> ({pendingQrImport.habits.length} abitudini, {pendingQrImport.goals.length} obiettivi). Vuoi importare questi dati su questo dispositivo?
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                onClick={() => setPendingQrImport(null)}
+                className="min-h-[40px] px-4 py-2 rounded-xl border border-zinc-200 dark:border-white/10 text-xs font-medium cursor-pointer"
+              >
+                Mantieni dati attuali
+              </button>
+              <button
+                onClick={confirmQrUrlImport}
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-violet-600 dark:bg-indigo-500 text-white text-xs font-semibold cursor-pointer"
+              >
+                Importa dati dal QR
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </Layout>
   );

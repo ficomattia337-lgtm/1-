@@ -87,7 +87,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ state, onUpdateState
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-4">
+      <section className="rounded-3xl p-5 md:p-6 glass-card space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <CalendarDays className="w-5 h-5 text-violet-500" />
@@ -277,7 +277,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ state, onUpdateState
       </section>
 
       {/* Selected Day Events & Quick Add */}
-      <section className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section className="rounded-3xl p-5 md:p-6 glass-card grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-3">
           <h2 className="font-display text-base font-semibold">
             Impegni ·{' '}

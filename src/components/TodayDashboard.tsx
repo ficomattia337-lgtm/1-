@@ -287,7 +287,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
   return (
     <div className="space-y-6">
       {/* Hero Greeting + Rough Day Toggle */}
-      <section className="rounded-2xl p-5 md:p-6 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 backdrop-blur-md">
+      <section className="rounded-3xl p-6 md:p-7 glass-card">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <div className="text-xs font-medium text-zinc-500 dark:text-slate-400 capitalize">
@@ -358,7 +358,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
 
       {/* Top KPI Row */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl p-4 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80">
+        <div className="rounded-3xl p-5 glass-card">
           <div className="text-xs text-zinc-500 dark:text-slate-400">1% Meglio Oggi</div>
           <div className="mt-1.5 flex items-baseline justify-between">
             <span className="font-display text-2xl font-bold tabular-nums text-violet-700 dark:text-indigo-400">
@@ -376,7 +376,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl p-4 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80">
+        <div className="rounded-3xl p-5 glass-card">
           <div className="text-xs text-zinc-500 dark:text-slate-400">Settimana in corso</div>
           <div className="mt-1.5 flex items-baseline justify-between">
             <span className="font-display text-2xl font-bold tabular-nums">{weeklyScore}%</span>
@@ -392,7 +392,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl p-4 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80">
+        <div className="rounded-3xl p-5 glass-card">
           <div className="text-xs text-zinc-500 dark:text-slate-400">Agenda completata</div>
           <div className="mt-1.5 flex items-baseline justify-between">
             <span className="font-display text-2xl font-bold tabular-nums">
@@ -416,7 +416,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
 
         <button
           onClick={() => onNavigate('wellness')}
-          className="rounded-2xl p-4 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 text-left hover:border-violet-400/50 dark:hover:border-indigo-500/50 transition-colors cursor-pointer"
+          className="rounded-3xl p-5 glass-card text-left hover:border-violet-400/50 dark:hover:border-indigo-500/50 transition-colors cursor-pointer"
         >
           <div className="text-xs text-zinc-500 dark:text-slate-400 flex items-center justify-between">
             <span>Benessere oggi</span>
@@ -438,7 +438,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
         <div className="lg:col-span-7 space-y-6">
           {/* Optional: 1% di Oggi single-line prompt */}
           {state.profile.optionalModules.onePercentToday && (
-            <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-2">
+            <div className="rounded-3xl p-5 md:p-6 glass-card space-y-2">
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-violet-500" />
                 <h2 className="font-display text-base font-semibold">1% di Oggi</h2>
@@ -459,7 +459,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
           )}
 
           {/* Timeline */}
-          <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80">
+          <div className="rounded-3xl p-5 md:p-6 glass-card">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
                 <h2 className="font-display text-lg font-semibold">Timeline di oggi</h2>
@@ -602,7 +602,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
           </div>
 
           {/* Quick Habit Check-in for Today */}
-          <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80">
+          <div className="rounded-3xl p-5 md:p-6 glass-card">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h2 className="font-display text-lg font-semibold">Check-in Abitudini di Oggi</h2>
@@ -655,7 +655,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
 
           {/* Optional: Gratitudine del Giorno */}
           {state.profile.optionalModules.gratitude && (
-            <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-3">
+            <div className="rounded-3xl p-5 md:p-6 glass-card space-y-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-400" />
                 <h2 className="font-display text-base font-semibold">Gratitudine del Giorno</h2>
@@ -693,7 +693,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
         {/* Right: Energy/Mood, Focus Timer, A Week Ahead & Optional Editable Modules */}
         <div className="lg:col-span-5 space-y-6">
           {/* Energy & Mood Card */}
-          <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-5">
+          <div className="rounded-3xl p-5 md:p-6 glass-card space-y-5">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <h2 className="font-display text-base font-semibold">Livello di Energia</h2>
@@ -771,7 +771,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
 
           {/* Optional: Dashboard Focus Timer */}
           {state.profile.optionalModules.focusTimer && (
-            <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-3">
+            <div className="rounded-3xl p-5 md:p-6 glass-card space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Timer className="w-4 h-4 text-violet-500" />
@@ -826,7 +826,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
           )}
 
           {/* A Week Ahead */}
-          <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-3">
+          <div className="rounded-3xl p-5 md:p-6 glass-card space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-base font-semibold">A Week Ahead</h2>
               <button
@@ -869,7 +869,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
 
           {/* Optional: Supplements */}
           {state.profile.optionalModules.supplements && (
-            <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-3">
+            <div className="rounded-3xl p-5 md:p-6 glass-card space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Pill className="w-4 h-4 text-emerald-500" />
@@ -909,7 +909,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
 
           {/* Optional: Editable People I Love */}
           {state.profile.optionalModules.people && (
-            <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-3">
+            <div className="rounded-3xl p-5 md:p-6 glass-card space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Heart className="w-4 h-4 text-rose-500" />
@@ -1031,7 +1031,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
 
           {/* Optional: Editable & Clear Your Stars */}
           {state.profile.optionalModules.stars && (
-            <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-3">
+            <div className="rounded-3xl p-5 md:p-6 glass-card space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Star className="w-4 h-4 text-amber-400" />
@@ -1101,7 +1101,7 @@ export const TodayDashboard: React.FC<TodayDashboardProps> = ({
           )}
 
           {state.profile.optionalModules.cycle && (
-            <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-2">
+            <div className="rounded-3xl p-5 md:p-6 glass-card space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <CalendarHeart className="w-4 h-4 text-pink-500" />

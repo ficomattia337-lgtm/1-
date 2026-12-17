@@ -161,7 +161,7 @@ export const WellnessWidgets: React.FC<WellnessWidgetsProps> = ({ state, onUpdat
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Sleep Counter Card */}
-        <section className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-5">
+        <section className="rounded-3xl p-5 md:p-6 glass-card space-y-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Moon className="w-4 h-4 text-indigo-500" />
@@ -308,7 +308,7 @@ export const WellnessWidgets: React.FC<WellnessWidgetsProps> = ({ state, onUpdat
         </section>
 
         {/* Hydration Glass Widget with Customizable Goal */}
-        <section className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 flex flex-col justify-between gap-4">
+        <section className="rounded-3xl p-5 md:p-6 glass-card flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Droplets className="w-4 h-4 text-sky-500" />
@@ -425,7 +425,7 @@ export const WellnessWidgets: React.FC<WellnessWidgetsProps> = ({ state, onUpdat
 
       {/* Second Row: Reading + Steps */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <section className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-4">
+        <section className="rounded-3xl p-5 md:p-6 glass-card space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-amber-500" />
@@ -483,7 +483,7 @@ export const WellnessWidgets: React.FC<WellnessWidgetsProps> = ({ state, onUpdat
           </div>
         </section>
 
-        <section className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 flex flex-col justify-between gap-4">
+        <section className="rounded-3xl p-5 md:p-6 glass-card flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Footprints className="w-4 h-4 text-emerald-500" />
@@ -555,7 +555,7 @@ export const WellnessWidgets: React.FC<WellnessWidgetsProps> = ({ state, onUpdat
 
       {/* Third Row: Quick Workout & Guided Breathing */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <section className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-4">
+        <section className="rounded-3xl p-5 md:p-6 glass-card space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Dumbbell className="w-4 h-4 text-rose-500" />
@@ -612,7 +612,7 @@ export const WellnessWidgets: React.FC<WellnessWidgetsProps> = ({ state, onUpdat
           </div>
         </section>
 
-        <section className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 flex flex-col justify-between gap-4">
+        <section className="rounded-3xl p-5 md:p-6 glass-card flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Wind className="w-4 h-4 text-violet-500" />

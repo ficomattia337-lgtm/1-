@@ -10,9 +10,7 @@ import {
   BarChart3,
   Settings,
   Search,
-  Smartphone,
-  Link2,
-  RefreshCw,
+  ArrowLeftRight,
   Menu,
   X,
   Compass,
@@ -20,7 +18,6 @@ import {
   Dumbbell,
 } from 'lucide-react';
 import { AppState, NavSection } from '../types/os';
-import { SyncStatus } from '../services/StorageService';
 import { PWAInstallButton, OfflineIndicator } from './PWAInstallButton';
 
 interface LayoutProps {
@@ -28,9 +25,7 @@ interface LayoutProps {
   activeSection: NavSection;
   onNavigate: (section: NavSection) => void;
   onToggleTheme: () => void;
-  syncRoomCode: string | null;
-  syncStatus: SyncStatus;
-  onOpenDeviceSync: () => void;
+  onOpenTransferModal: () => void;
   children: React.ReactNode;
 }
 
@@ -61,9 +56,7 @@ export const Layout: React.FC<LayoutProps> = ({
   activeSection,
   onNavigate,
   onToggleTheme,
-  syncRoomCode,
-  syncStatus,
-  onOpenDeviceSync,
+  onOpenTransferModal,
   children,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -146,10 +139,10 @@ export const Layout: React.FC<LayoutProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex bg-[#FBF9FB] dark:bg-[#0B0D14] text-zinc-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex text-zinc-900 dark:text-slate-100 transition-colors duration-200">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-zinc-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#0F121C] backdrop-blur-xl z-30">
-        <div className="h-16 px-5 flex items-center justify-between border-b border-zinc-200/70 dark:border-slate-800/70">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r glass-sidebar z-30">
+        <div className="h-16 px-5 flex items-center justify-between border-b border-white/60 dark:border-white/[0.06]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-rose-500 dark:from-indigo-500 dark:to-violet-600 flex items-center justify-center text-white font-display font-bold text-sm shadow-sm">
               1%
@@ -170,12 +163,12 @@ export const Layout: React.FC<LayoutProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cerca nel tuo OS..."
               aria-label="Cerca nel tuo OS"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-zinc-100/90 dark:bg-slate-800/60 border border-transparent focus:border-violet-400 dark:focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition-colors text-zinc-900 dark:text-slate-100 placeholder:text-zinc-400 dark:placeholder:text-slate-500"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl glass-input outline-none placeholder:text-zinc-400 dark:placeholder:text-slate-500"
             />
           </div>
 
           {searchResults.length > 0 && (
-            <div className="absolute left-4 right-4 top-14 z-50 rounded-xl bg-white dark:bg-[#161B2A] border border-zinc-200 dark:border-slate-700 shadow-xl py-1.5 max-h-64 overflow-y-auto">
+            <div className="absolute left-4 right-4 top-14 z-50 rounded-2xl glass-card shadow-xl py-1.5 max-h-64 overflow-y-auto">
               {searchResults.map((res, idx) => (
                 <button
                   key={`${res.target}-${idx}`}
@@ -183,7 +176,7 @@ export const Layout: React.FC<LayoutProps> = ({
                     onNavigate(res.target);
                     setSearchQuery('');
                   }}
-                  className="w-full text-left px-3 py-2 hover:bg-zinc-100 dark:hover:bg-slate-800 transition-colors flex flex-col cursor-pointer"
+                  className="w-full text-left px-3 py-2 hover:bg-white/60 dark:hover:bg-white/[0.06] transition-colors flex flex-col cursor-pointer"
                 >
                   <span className="text-xs font-medium text-zinc-900 dark:text-slate-100 truncate">
                     {res.label}
@@ -205,12 +198,12 @@ export const Layout: React.FC<LayoutProps> = ({
         </nav>
 
         {/* Bottom Profile Block */}
-        <div className="p-4 border-t border-zinc-200/70 dark:border-slate-800/70">
+        <div className="p-4 border-t border-white/60 dark:border-white/[0.06]">
           <button
             onClick={() => onNavigate('settings')}
-            className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-slate-800/60 transition-colors text-left cursor-pointer"
+            className="w-full flex items-center gap-3 p-2 rounded-2xl hover:bg-white/60 dark:hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-rose-400 to-violet-500 dark:from-indigo-500 dark:to-purple-600 flex items-center justify-center text-white text-sm font-semibold shrink-0">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-rose-400 to-violet-500 dark:from-indigo-500 dark:to-purple-600 flex items-center justify-center text-white text-sm font-semibold shrink-0 shadow-sm">
               {(state.profile.name.trim() || 'U').charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
@@ -218,7 +211,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 {state.profile.name.trim() || 'Profilo'}
               </div>
               <div className="text-xs text-zinc-500 dark:text-slate-400 truncate">
-                {syncRoomCode ? `Collegato · ${syncRoomCode}` : 'Solo su questo dispositivo'}
+                Salvataggio locale attivo
               </div>
             </div>
           </button>
@@ -228,7 +221,7 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-20 h-14 md:h-16 px-4 md:px-8 flex items-center justify-between gap-4 border-b border-zinc-200/70 dark:border-slate-800/70 bg-white/80 dark:bg-[#0B0D14]/85 backdrop-blur-md">
+        <header className="sticky top-0 z-20 h-14 md:h-16 px-4 md:px-8 flex items-center justify-between gap-4 border-b glass-topbar">
           <div className="flex items-center gap-3 min-w-0">
             <div className="lg:hidden w-7 h-7 rounded-lg bg-gradient-to-br from-violet-600 to-rose-500 dark:from-indigo-500 dark:to-violet-600 flex items-center justify-center text-white font-display font-bold text-xs shrink-0">
               1%
@@ -247,38 +240,22 @@ export const Layout: React.FC<LayoutProps> = ({
           <div className="flex items-center gap-2 md:gap-3 shrink-0">
             <PWAInstallButton />
 
-            {/* Device Pairing / Sync Status Button */}
+            {/* Local Status + QR / Data Transfer Button */}
             <button
-              onClick={onOpenDeviceSync}
-              className={`inline-flex items-center gap-2 min-h-[40px] px-3 md:px-3.5 py-2 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                syncRoomCode
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
-                  : 'border-zinc-200 dark:border-slate-700 bg-white dark:bg-[#121622] text-zinc-700 dark:text-slate-200 hover:bg-zinc-50 dark:hover:bg-slate-800'
-              }`}
-              title={
-                syncRoomCode
-                  ? `Stanza attiva: ${syncRoomCode}`
-                  : 'Collega PC e Telefono senza chiavi API'
-              }
+              onClick={onOpenTransferModal}
+              className="inline-flex items-center gap-2 min-h-[40px] px-3 md:px-3.5 py-2 rounded-2xl text-xs font-medium glass-subtle text-zinc-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/[0.08] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              title="Condividi / Importa con QR o Codice Dati tra PC e Telefono"
             >
-              {syncStatus === 'syncing' ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-              ) : syncRoomCode ? (
-                <Link2 className="w-3.5 h-3.5" />
-              ) : (
-                <Smartphone className="w-3.5 h-3.5 text-zinc-400 dark:text-slate-400" />
-              )}
-              <span className="hidden sm:inline">
-                {syncRoomCode ? 'Sincronizzato' : 'Solo su questo dispositivo'}
-              </span>
-              <span className="sm:hidden">{syncRoomCode ? 'Sync' : 'Collega'}</span>
+              <ArrowLeftRight className="w-3.5 h-3.5 text-violet-500" />
+              <span className="hidden sm:inline">QR / Trasferisci dati</span>
+              <span className="sm:hidden">QR / Dati</span>
             </button>
 
             {/* Dark / Light Theme Toggle */}
             <button
               onClick={onToggleTheme}
               aria-label={isDark ? 'Passa a tema chiaro' : 'Passa a tema scuro'}
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-zinc-200 dark:border-slate-700 bg-white dark:bg-[#121622] text-zinc-700 dark:text-slate-200 hover:bg-zinc-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-2xl glass-subtle text-zinc-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/[0.08] transition-all cursor-pointer"
             >
               {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-violet-600" />}
             </button>
@@ -294,7 +271,7 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* Mobile Bottom Tab Bar */}
       <nav
         aria-label="Navigazione mobile"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-[#0F121C]/90 backdrop-blur-lg border-t border-zinc-200/80 dark:border-slate-800/80 pb-safe"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 glass-topbar border-t pb-safe"
       >
         <div className="grid grid-cols-5 h-16 items-center">
           {MOBILE_PRIMARY_TABS.map((tabId) => {
@@ -348,7 +325,7 @@ export const Layout: React.FC<LayoutProps> = ({
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#121622] border-t border-zinc-200 dark:border-slate-800 p-5 pb-8 space-y-4"
+            className="w-full rounded-t-3xl glass-card p-5 pb-8 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-10 h-1.5 bg-zinc-300 dark:bg-slate-700 rounded-full mx-auto" />
@@ -356,7 +333,7 @@ export const Layout: React.FC<LayoutProps> = ({
               <h2 className="font-display font-semibold text-base">Tutti i Reparti & Sistema</h2>
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-2 rounded-xl text-zinc-500 hover:bg-zinc-100 dark:hover:bg-slate-800"
+                className="p-2 rounded-xl text-zinc-500 hover:bg-white/60 dark:hover:bg-slate-800"
                 aria-label="Chiudi menu"
               >
                 <X className="w-5 h-5" />
@@ -375,8 +352,8 @@ export const Layout: React.FC<LayoutProps> = ({
                     }}
                     className={`flex items-center gap-2.5 p-3.5 rounded-2xl border text-left text-sm font-medium min-h-[48px] transition-colors ${
                       active
-                        ? 'border-violet-500/40 bg-violet-500/10 text-violet-700 dark:text-indigo-300'
-                        : 'border-zinc-200 dark:border-slate-800 text-zinc-700 dark:text-slate-200'
+                        ? 'border-violet-500/40 bg-violet-500/15 text-violet-700 dark:text-indigo-300'
+                        : 'glass-subtle text-zinc-700 dark:text-slate-200'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />

@@ -135,7 +135,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ state, onUpdateState }) =>
   return (
     <div className="space-y-6">
       {/* Header & Weekly Study KPI */}
-      <section className="rounded-2xl p-5 md:p-6 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80">
+      <section className="rounded-3xl p-6 md:p-7 glass-card">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
           <div className="md:col-span-2 space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-violet-600 dark:text-indigo-400">
@@ -173,7 +173,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ state, onUpdateState }) =>
 
       {/* Pomodoro Tracker + Notes & Review Checklist */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-5 rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-4">
+        <section className="lg:col-span-5 rounded-3xl p-5 md:p-6 glass-card space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-violet-500" />
@@ -308,7 +308,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ state, onUpdateState }) =>
         {/* Right: Study Notes & Courses */}
         <section className="lg:col-span-7 space-y-6">
           {/* Synthesis Notes */}
-          <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-3">
+          <div className="rounded-3xl p-5 md:p-6 glass-card space-y-3">
             <div className="flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-amber-500" />
               <h2 className="font-display text-base font-semibold">
@@ -330,7 +330,7 @@ export const StudyView: React.FC<StudyViewProps> = ({ state, onUpdateState }) =>
           </div>
 
           {/* Courses / Subjects List */}
-          <div className="rounded-2xl p-5 bg-white/85 dark:bg-[#121622] border border-zinc-200/80 dark:border-slate-800/80 space-y-4">
+          <div className="rounded-3xl p-5 md:p-6 glass-card space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-lg font-semibold">Materie, Corsi & Argomenti</h2>

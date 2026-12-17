@@ -1,11 +1,19 @@
+import LZString from 'lz-string';
 import { AppState } from '../types/os';
 import { createBlankAppState, createInitialAppState } from '../data/mockData';
 
 const LOCAL_STATE_KEY = 'unopercento_os_state_v1';
-const SYNC_ROOM_KEY = 'unopercento_sync_room_v1';
 const BROADCAST_CHANNEL_NAME = 'unopercento_os_channel';
+const DATA_CODE_PREFIX_V1 = '1P1:';
+const DATA_CODE_PREFIX_V2 = '1P2:';
+export const MAX_QR_PAYLOAD_CHARS = 2200;
 
-export type SyncStatus = 'local_only' | 'syncing' | 'synced' | 'offline';
+export interface QrPayloadResult {
+  payload: string;
+  mode: 'link' | 'code' | 'too_large';
+  length: number;
+  tooLarge: boolean;
+}
 
 function mergeWithDefaults(raw: Partial<AppState>): AppState {
   const defaults = createInitialAppState();
@@ -44,10 +52,21 @@ function mergeWithDefaults(raw: Partial<AppState>): AppState {
     sport: {
       ...defaults.sport,
       ...(raw.sport || {}),
+      weeklyPlan: Array.isArray(raw.sport?.weeklyPlan)
+        ? raw.sport.weeklyPlan.map((item) => ({
+            ...item,
+            durationMin: Number(item.durationMin) > 0 ? Number(item.durationMin) : 30,
+            timeSlot: item.timeSlot || 'Orario libero',
+          }))
+        : defaults.sport.weeklyPlan,
     },
     finance: {
       ...defaults.finance,
       ...(raw.finance || {}),
+      initialBalance:
+        typeof raw.finance?.initialBalance === 'number'
+          ? raw.finance.initialBalance
+          : defaults.finance.initialBalance,
     },
     cycle: {
       ...defaults.cycle,
@@ -56,13 +75,30 @@ function mergeWithDefaults(raw: Partial<AppState>): AppState {
   };
 }
 
+function utf8ToBase64(str: string): string {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function base64ToUtf8(b64: string): string {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 /**
  * StorageService
  * --------------
- * Layer di persistenza Local-First + Sincronizzazione PC <-> Telefono senza API key:
- * 1. Salva sempre in modo immediato su localStorage (nessuna chiave richiesta).
- * 2. Quando l'utente attiva un Codice di Collegamento (es. 1P-4829-KM),
- *    sincronizza automaticamente lo stato con /api/sync/:roomId e tra schede via BroadcastChannel.
+ * Salvataggio automatico istantaneo su localStorage + trasferimento portatile
+ * tra PC e smartphone tramite QR code compatto, Codice Dati testuale o file JSON.
+ * Zero chiavi API e zero blocchi di rete.
  */
 class StorageServiceImpl {
   private channel: BroadcastChannel | null = null;
@@ -75,62 +111,6 @@ class StorageServiceImpl {
         this.channel = null;
       }
     }
-  }
-
-  /** Legge eventuale codice stanza passato nell'URL (?syncRoom=...) */
-  public consumeRoomFromUrl(): string | null {
-    if (typeof window === 'undefined') return null;
-    try {
-      const url = new URL(window.location.href);
-      const room = url.searchParams.get('syncRoom');
-      if (room && /^[A-Z0-9-]{4,28}$/i.test(room.trim())) {
-        const normalized = room.trim().toUpperCase();
-        this.setSyncRoomCode(normalized);
-        url.searchParams.delete('syncRoom');
-        window.history.replaceState({}, '', url.toString());
-        return normalized;
-      }
-    } catch {
-      // ignore URL parsing issues
-    }
-    return null;
-  }
-
-  public getSyncRoomCode(): string | null {
-    try {
-      const code = localStorage.getItem(SYNC_ROOM_KEY);
-      return code && code.trim() ? code.trim().toUpperCase() : null;
-    } catch {
-      return null;
-    }
-  }
-
-  public setSyncRoomCode(code: string | null): void {
-    try {
-      if (!code || !code.trim()) {
-        localStorage.removeItem(SYNC_ROOM_KEY);
-      } else {
-        localStorage.setItem(SYNC_ROOM_KEY, code.trim().toUpperCase());
-      }
-    } catch {
-      // ignore
-    }
-  }
-
-  public generateRoomCode(): string {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const part = (len: number) =>
-      Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-    const code = `1P-${part(4)}-${part(3)}`;
-    this.setSyncRoomCode(code);
-    return code;
-  }
-
-  public getPairingLink(code: string): string {
-    if (typeof window === 'undefined') return '';
-    const url = new URL(window.location.origin + window.location.pathname);
-    url.searchParams.set('syncRoom', code);
-    return url.toString();
   }
 
   /** Carica lo stato iniziale dal localStorage (applicando eventuale auto-reset all'apertura) */
@@ -154,7 +134,7 @@ class StorageServiceImpl {
     }
   }
 
-  /** Salva immediatamente lo stato su localStorage e notifica altre schede */
+  /** Salva immediatamente lo stato su localStorage e aggiorna eventuali altre schede aperte */
   public saveLocalState(state: AppState, broadcast = true): AppState {
     const toSave: AppState = {
       ...state,
@@ -194,18 +174,87 @@ class StorageServiceImpl {
     return this.saveLocalState(fresh);
   }
 
-  /** Esporta backup JSON */
+  /** Esporta backup JSON formattato */
   public exportAsJson(state: AppState): string {
     return JSON.stringify(state, null, 2);
   }
 
-  /** Importa backup JSON validato */
-  public importFromJson(raw: string): AppState | null {
+  /** Genera un Codice Dati compatto (compresso) copiabile negli appunti */
+  public exportAsDataCode(state: AppState): string {
+    const compactJson = JSON.stringify(state);
+    const compressed = LZString.compressToEncodedURIComponent(compactJson);
+    return `${DATA_CODE_PREFIX_V2}${compressed}`;
+  }
+
+  /** Prepara il payload per il QR code con controllo automatico della capienza */
+  public buildQrTransferPayload(state: AppState): QrPayloadResult {
+    const compactJson = JSON.stringify(state);
+    const compressed = LZString.compressToEncodedURIComponent(compactJson);
+    const codePayload = `${DATA_CODE_PREFIX_V2}${compressed}`;
+
+    let linkPayload = codePayload;
+    if (typeof window !== 'undefined') {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      linkPayload = `${base}?d=${compressed}`;
+    }
+
+    if (linkPayload.length <= MAX_QR_PAYLOAD_CHARS) {
+      return {
+        payload: linkPayload,
+        mode: 'link',
+        length: linkPayload.length,
+        tooLarge: false,
+      };
+    }
+
+    if (codePayload.length <= MAX_QR_PAYLOAD_CHARS) {
+      return {
+        payload: codePayload,
+        mode: 'code',
+        length: codePayload.length,
+        tooLarge: false,
+      };
+    }
+
+    return {
+      payload: '',
+      mode: 'too_large',
+      length: codePayload.length,
+      tooLarge: true,
+    };
+  }
+
+  /** Decodifica senza salvare subito (utile per conferma importazione da URL QR) */
+  public parseCodeOrJson(raw: string): AppState | null {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+
     try {
-      const parsed = JSON.parse(raw) as Partial<AppState>;
+      let jsonText = trimmed;
+
+      // Supporta link completo con ?d=...
+      if (/^https?:\/\//i.test(trimmed) || trimmed.includes('?d=')) {
+        const parsedUrl = new URL(
+          trimmed.startsWith('http') ? trimmed : `https://example.com/${trimmed.replace(/^\/+/, '')}`
+        );
+        const param = parsedUrl.searchParams.get('d');
+        if (!param) return null;
+        const decompressed = LZString.decompressFromEncodedURIComponent(param);
+        if (!decompressed) return null;
+        jsonText = decompressed;
+      } else if (trimmed.startsWith(DATA_CODE_PREFIX_V2)) {
+        const decompressed = LZString.decompressFromEncodedURIComponent(
+          trimmed.slice(DATA_CODE_PREFIX_V2.length).trim()
+        );
+        if (!decompressed) return null;
+        jsonText = decompressed;
+      } else if (trimmed.startsWith(DATA_CODE_PREFIX_V1)) {
+        jsonText = base64ToUtf8(trimmed.slice(DATA_CODE_PREFIX_V1.length).trim());
+      }
+
+      const parsed = JSON.parse(jsonText) as Partial<AppState>;
       if (parsed && parsed.profile && Array.isArray(parsed.habits) && parsed.wellness) {
-        const merged = mergeWithDefaults(parsed);
-        return this.saveLocalState(merged);
+        return mergeWithDefaults(parsed);
       }
       return null;
     } catch {
@@ -213,64 +262,33 @@ class StorageServiceImpl {
     }
   }
 
-  /** Invia lo stato alla stanza di collegamento PC <-> Telefono */
-  public async pushToSyncRoom(
-    roomId: string,
-    state: AppState
-  ): Promise<{ state: AppState; pulledRemote: boolean }> {
-    const response = await fetch(`/api/sync/${encodeURIComponent(roomId)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ state, updatedAt: state.lastUpdated }),
-    });
-    if (!response.ok) {
-      throw new Error('SYNC_PUSH_FAILED');
-    }
-    const data = (await response.json()) as {
-      status: string;
-      state?: Partial<AppState>;
-    };
-    if (data.status === 'remote_newer' && data.state) {
-      const merged = mergeWithDefaults(data.state);
-      this.saveLocalState(merged, false);
-      return { state: merged, pulledRemote: true };
-    }
-    return { state, pulledRemote: false };
+  /** Importa e salva un Codice Dati (1P2:.../1P1:...), un link QR (?d=...) oppure JSON */
+  public importFromCodeOrJson(raw: string): AppState | null {
+    const parsed = this.parseCodeOrJson(raw);
+    if (!parsed) return null;
+    return this.saveLocalState(parsed);
   }
 
-  /** Recupera lo stato dalla stanza di collegamento PC <-> Telefono */
-  public async pullFromSyncRoom(
-    roomId: string,
-    localState: AppState
-  ): Promise<{ state: AppState; direction: 'pulled' | 'pushed' | 'unchanged' }> {
-    const response = await fetch(`/api/sync/${encodeURIComponent(roomId)}`);
-    if (response.status === 404) {
-      // Prima connessione di questa stanza: carica i dati locali come base condivisa
-      await this.pushToSyncRoom(roomId, localState);
-      return { state: localState, direction: 'pushed' };
+  /** Verifica all'apertura se l'URL contiene dati compressi da un QR (?d=...) e ripulisce l'URL */
+  public consumeQrDataFromUrl(): AppState | null {
+    if (typeof window === 'undefined') return null;
+    try {
+      const url = new URL(window.location.href);
+      const d = url.searchParams.get('d');
+      if (!d) return null;
+      const decompressed = LZString.decompressFromEncodedURIComponent(d);
+      url.searchParams.delete('d');
+      window.history.replaceState({}, '', url.toString());
+      if (!decompressed) return null;
+      return this.parseCodeOrJson(decompressed);
+    } catch {
+      return null;
     }
-    if (!response.ok) {
-      throw new Error('SYNC_PULL_FAILED');
-    }
-    const data = (await response.json()) as {
-      exists: boolean;
-      state?: Partial<AppState>;
-      updatedAt?: string;
-    };
-    if (data.exists && data.state) {
-      const remoteTs = new Date(data.updatedAt || data.state.lastUpdated || 0).getTime();
-      const localTs = new Date(localState.lastUpdated || 0).getTime();
-      if (remoteTs > localTs + 250) {
-        const merged = mergeWithDefaults(data.state);
-        this.saveLocalState(merged, false);
-        return { state: merged, direction: 'pulled' };
-      }
-      if (localTs > remoteTs + 250) {
-        await this.pushToSyncRoom(roomId, localState);
-        return { state: localState, direction: 'pushed' };
-      }
-    }
-    return { state: localState, direction: 'unchanged' };
+  }
+
+  /** Fallback helper per legacy base64 */
+  public exportLegacyBase64(state: AppState): string {
+    return `${DATA_CODE_PREFIX_V1}${utf8ToBase64(JSON.stringify(state))}`;
   }
 }
 

@@ -306,6 +306,7 @@ export function createInitialAppState(): AppState {
           activity: 'Forza parte superiore + core',
           type: 'Palestra',
           durationMin: 45,
+          timeSlot: '18:30',
           completed: true,
         },
         {
@@ -314,6 +315,7 @@ export function createInitialAppState(): AppState {
           activity: 'Corsa aerobica zona 2 (8 km)',
           type: 'Corsa',
           durationMin: 48,
+          timeSlot: '07:30',
           completed: true,
         },
         {
@@ -322,6 +324,7 @@ export function createInitialAppState(): AppState {
           activity: 'Mobilità articolare & decompressione schiena',
           type: 'Stretching',
           durationMin: 20,
+          timeSlot: 'Mattina',
           completed: true,
         },
         {
@@ -330,6 +333,7 @@ export function createInitialAppState(): AppState {
           activity: 'Forza gambe e catena posteriore',
           type: 'Palestra',
           durationMin: 50,
+          timeSlot: '18:30',
           completed: false,
         },
         {
@@ -338,6 +342,7 @@ export function createInitialAppState(): AppState {
           activity: 'Circuito corpo libero ad alta densità',
           type: 'Corpo libero',
           durationMin: 25,
+          timeSlot: 'Pomeriggio',
           completed: false,
         },
         {
@@ -346,6 +351,7 @@ export function createInitialAppState(): AppState {
           activity: 'Camminata attiva o recupero leggero',
           type: 'Riposo attivo',
           durationMin: 35,
+          timeSlot: '10:00',
           completed: false,
         },
         {
@@ -354,6 +360,7 @@ export function createInitialAppState(): AppState {
           activity: 'Lungo progressivo 14 km',
           type: 'Corsa',
           durationMin: 75,
+          timeSlot: '08:00',
           completed: false,
         },
       ],
@@ -535,6 +542,7 @@ export function createInitialAppState(): AppState {
       },
     ],
     finance: {
+      initialBalance: 2450,
       monthlyBudget: 1650,
       entries: [
         {
@@ -542,7 +550,7 @@ export function createInitialAppState(): AppState {
           date: todayIso,
           description: 'Spesa settimanale mercato biologico',
           amount: 54.8,
-          category: 'Alimentazione',
+          category: 'Cibo',
           kind: 'spesa',
         },
         {
@@ -550,24 +558,48 @@ export function createInitialAppState(): AppState {
           date: formatISODate(addDays(today, -1)),
           description: 'Abbonamento palestra e piscina',
           amount: 65,
-          category: 'Benessere',
+          category: 'Sport',
           kind: 'spesa',
         },
         {
           id: 'fin-3',
           date: formatISODate(addDays(today, -2)),
-          description: 'Libri saggistica (2 volumi)',
+          description: 'Libri saggistica e appunti',
           amount: 34,
-          category: 'Formazione',
+          category: 'Shopping',
           kind: 'spesa',
         },
         {
           id: 'fin-4',
+          date: formatISODate(addDays(today, -3)),
+          description: 'Abbonamento cloud e musica',
+          amount: 19.99,
+          category: 'Abbonamenti',
+          kind: 'spesa',
+        },
+        {
+          id: 'fin-5',
           date: formatISODate(addDays(today, -4)),
           description: 'Consulenza progetto freelance',
           amount: 420,
           category: 'Extra',
           kind: 'entrata',
+        },
+        {
+          id: 'fin-6',
+          date: formatISODate(addDays(today, -10)),
+          description: 'Stipendio mensile',
+          amount: 2150,
+          category: 'Stipendio',
+          kind: 'entrata',
+        },
+        {
+          id: 'fin-7',
+          date: formatISODate(addDays(today, -12)),
+          description: 'Accantonamento fondo emergenze',
+          amount: 300,
+          category: 'Risparmio',
+          kind: 'spesa',
         },
       ],
       noSpendDates: [
@@ -701,13 +733,13 @@ export function createBlankAppState(previous?: AppState): AppState {
     },
     sport: {
       weeklyPlan: [
-        { id: 'sp-lun', dayLabel: 'Lun', activity: 'Allenamento libero', type: 'Palestra', durationMin: 45, completed: false },
-        { id: 'sp-mar', dayLabel: 'Mar', activity: 'Corsa o camminata', type: 'Corsa', durationMin: 30, completed: false },
-        { id: 'sp-mer', dayLabel: 'Mer', activity: 'Stretching', type: 'Stretching', durationMin: 15, completed: false },
-        { id: 'sp-gio', dayLabel: 'Gio', activity: 'Corpo libero', type: 'Corpo libero', durationMin: 30, completed: false },
-        { id: 'sp-ven', dayLabel: 'Ven', activity: 'Palestra', type: 'Palestra', durationMin: 45, completed: false },
-        { id: 'sp-sab', dayLabel: 'Sab', activity: 'Recupero attivo', type: 'Riposo attivo', durationMin: 20, completed: false },
-        { id: 'sp-dom', dayLabel: 'Dom', activity: 'Riposo o uscita leggera', type: 'Riposo attivo', durationMin: 30, completed: false },
+        { id: 'sp-lun', dayLabel: 'Lun', activity: 'Allenamento libero', type: 'Palestra', durationMin: 45, timeSlot: '18:30', completed: false },
+        { id: 'sp-mar', dayLabel: 'Mar', activity: 'Corsa o camminata', type: 'Corsa', durationMin: 30, timeSlot: '07:30', completed: false },
+        { id: 'sp-mer', dayLabel: 'Mer', activity: 'Stretching', type: 'Stretching', durationMin: 15, timeSlot: 'Mattina', completed: false },
+        { id: 'sp-gio', dayLabel: 'Gio', activity: 'Corpo libero', type: 'Corpo libero', durationMin: 30, timeSlot: 'Pomeriggio', completed: false },
+        { id: 'sp-ven', dayLabel: 'Ven', activity: 'Palestra', type: 'Palestra', durationMin: 45, timeSlot: '18:30', completed: false },
+        { id: 'sp-sab', dayLabel: 'Sab', activity: 'Recupero attivo', type: 'Riposo attivo', durationMin: 20, timeSlot: 'Mattina', completed: false },
+        { id: 'sp-dom', dayLabel: 'Dom', activity: 'Riposo o uscita leggera', type: 'Riposo attivo', durationMin: 30, timeSlot: 'Mattina', completed: false },
       ],
       exercises: [],
       sportStreakDays: 0,
@@ -734,6 +766,7 @@ export function createBlankAppState(previous?: AppState): AppState {
     calendarEvents: [],
     notes: [],
     finance: {
+      initialBalance: 0,
       monthlyBudget: 1500,
       entries: [],
       noSpendDates: [],
